@@ -1,15 +1,15 @@
 package dto
 
 import (
-	"haphap/swimo-api/pkg/validator"
 	"strings"
+
+	"github.com/rizkyharahap/swimo-api/pkg/validator"
 )
 
 type (
 	SignInRequest struct {
-		Email     string `json:"email"`
-		Password  string `json:"password"`
-		UserAgent *string
+		Email    string `json:"email"`
+		Password string `json:"password"`
 	}
 
 	SignInResponse struct {

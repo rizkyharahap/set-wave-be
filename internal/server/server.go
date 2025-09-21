@@ -1,13 +1,14 @@
 package server
 
 import (
-	"haphap/swimo-api/config"
-	"haphap/swimo-api/internal/middleware"
-	"haphap/swimo-api/pkg/response"
 	"log/slog"
 	"net"
 	"strconv"
 	"time"
+
+	"github.com/rizkyharahap/swimo-api/config"
+	"github.com/rizkyharahap/swimo-api/internal/middleware"
+	"github.com/rizkyharahap/swimo-api/pkg/response"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cache"
@@ -44,7 +45,7 @@ func NewServer(cfg *config.Config) *Server {
 				slog.String("err", err.Error()),
 			)
 
-			return c.Status(code).JSON(response.Base{
+			return c.Status(code).JSON(response.Success{
 				Message: httpStatusMessage(code),
 			})
 		},
@@ -65,7 +66,7 @@ func NewServer(cfg *config.Config) *Server {
 			return c.IP()
 		},
 		LimitReached: func(c *fiber.Ctx) error {
-			return c.Status(fiber.StatusTooManyRequests).JSON(response.Base{
+			return c.Status(fiber.StatusTooManyRequests).JSON(response.Error{
 				Message: "Too many requests, please try again later.",
 			})
 		},
@@ -102,10 +103,10 @@ func NewServer(cfg *config.Config) *Server {
 
 	// Health & readiness
 	app.Get("/healthz", func(c *fiber.Ctx) error {
-		return c.JSON(response.Base{Message: "ok"})
+		return c.JSON(response.Success{Message: "ok"})
 	})
 	app.Get("/readyz", func(c *fiber.Ctx) error {
-		return c.JSON(response.Base{Message: "ready"})
+		return c.JSON(response.Success{Message: "ready"})
 	})
 
 	return &Server{App: app}

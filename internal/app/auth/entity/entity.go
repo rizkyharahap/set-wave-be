@@ -2,9 +2,10 @@ package entity
 
 import (
 	"errors"
-	"haphap/swimo-api/config"
-	"haphap/swimo-api/pkg/security"
 	"time"
+
+	"github.com/rizkyharahap/swimo-api/config"
+	"github.com/rizkyharahap/swimo-api/pkg/security"
 
 	"golang.org/x/crypto/bcrypt"
 )

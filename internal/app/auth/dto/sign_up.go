@@ -1,9 +1,10 @@
 package dto
 
 import (
-	"haphap/swimo-api/internal/app/auth/entity"
-	"haphap/swimo-api/pkg/validator"
 	"strings"
+
+	"github.com/rizkyharahap/swimo-api/internal/app/auth/entity"
+	"github.com/rizkyharahap/swimo-api/pkg/validator"
 )
 
 type (

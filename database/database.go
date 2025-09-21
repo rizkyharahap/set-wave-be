@@ -2,9 +2,10 @@ package database
 
 import (
 	"context"
-	"haphap/swimo-api/config"
 	"log/slog"
 	"time"
+
+	"github.com/rizkyharahap/swimo-api/config"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )

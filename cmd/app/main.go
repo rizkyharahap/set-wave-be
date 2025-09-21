@@ -8,12 +8,12 @@ import (
 	"syscall"
 	"time"
 
-	"haphap/swimo-api/config"
-	"haphap/swimo-api/database"
-	"haphap/swimo-api/internal/app/auth"
-	"haphap/swimo-api/internal/app/auth/delivery/http"
-	"haphap/swimo-api/internal/server"
-	"haphap/swimo-api/pkg/logging"
+	"github.com/rizkyharahap/swimo-api/config"
+	"github.com/rizkyharahap/swimo-api/database"
+	"github.com/rizkyharahap/swimo-api/internal/app/auth"
+	"github.com/rizkyharahap/swimo-api/internal/app/auth/delivery/http"
+	"github.com/rizkyharahap/swimo-api/internal/server"
+	"github.com/rizkyharahap/swimo-api/pkg/logging"
 )
 
 func main() {

@@ -3,8 +3,9 @@ package auth
 import (
 	"context"
 	"errors"
-	"haphap/swimo-api/internal/app/auth/entity"
 	"time"
+
+	"github.com/rizkyharahap/swimo-api/internal/app/auth/entity"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -21,7 +22,7 @@ type AuthRepository interface {
 	CreateUser(ctx context.Context, tx pgx.Tx, user *entity.User) (id string, err error)
 	CreateUserSession(ctx context.Context, session *entity.Session) (id string, err error)
 	CreateGuestSession(ctx context.Context, session *entity.Session) (id string, err error)
-	CountRecentGuestByUA(ctx context.Context, ua *string, since *time.Time) (count int, err error)
+	CountRecentGuestByUsertAgent(ctx context.Context, userAgent *string, since *time.Time) (count int, err error)
 }
 
 type authRepository struct{ db *pgxpool.Pool }
@@ -111,10 +112,10 @@ func (r *authRepository) CreateGuestSession(ctx context.Context, session *entity
 	return id, nil
 }
 
-func (r *authRepository) CountRecentGuestByUA(ctx context.Context, ua *string, since *time.Time) (count int, err error) {
+func (r *authRepository) CountRecentGuestByUsertAgent(ctx context.Context, userAgent *string, since *time.Time) (count int, err error) {
 	err = r.db.QueryRow(ctx, `
 		SELECT COUNT(*) FROM sessions
-		WHERE kind='guest' AND user_agent = $1 AND created_at >= $2`, &ua, &since).Scan(&count)
+		WHERE kind='guest' AND user_agent = $1 AND created_at >= $2`, &userAgent, &since).Scan(&count)
 
 	return count, err
 }

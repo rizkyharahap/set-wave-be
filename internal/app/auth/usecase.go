@@ -3,13 +3,14 @@ package auth
 import (
 	"context"
 	"errors"
-	"haphap/swimo-api/config"
-	"haphap/swimo-api/internal/app/auth/dto"
-	"haphap/swimo-api/internal/app/auth/entity"
-	"haphap/swimo-api/pkg/security"
 	"log/slog"
 	"strings"
 	"time"
+
+	"github.com/rizkyharahap/swimo-api/config"
+	"github.com/rizkyharahap/swimo-api/internal/app/auth/dto"
+	"github.com/rizkyharahap/swimo-api/internal/app/auth/entity"
+	"github.com/rizkyharahap/swimo-api/pkg/security"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -24,8 +25,8 @@ var (
 
 type AuthUseCase interface {
 	SignUp(ctx context.Context, req dto.SignUpRequest) error
-	SignIn(ctx context.Context, req dto.SignInRequest) (*dto.SignInResponse, error)
-	SignInGuest(ctx context.Context, req dto.SignInRequest) (*dto.SignInGuestResponse, error)
+	SignIn(ctx context.Context, req dto.SignInRequest, userAgent *string) (*dto.SignInResponse, error)
+	SignInGuest(ctx context.Context, userAgent *string) (*dto.SignInGuestResponse, error)
 }
 
 type authUseCase struct {
@@ -79,7 +80,7 @@ func (uc *authUseCase) SignUp(ctx context.Context, req dto.SignUpRequest) error 
 	return nil
 }
 
-func (uc *authUseCase) SignIn(ctx context.Context, req dto.SignInRequest) (*dto.SignInResponse, error) {
+func (uc *authUseCase) SignIn(ctx context.Context, req dto.SignInRequest, userAgent *string) (*dto.SignInResponse, error) {
 	email := strings.TrimSpace(strings.ToLower(req.Email))
 
 	auth, err := uc.authRepo.GetAuthByEmail(ctx, email)
@@ -96,7 +97,7 @@ func (uc *authUseCase) SignIn(ctx context.Context, req dto.SignInRequest) (*dto.
 	}
 
 	// Create session with refresh token
-	session, err := entity.NewSession(uc.cfg, req.UserAgent, &auth.AccountID)
+	session, err := entity.NewSession(uc.cfg, userAgent, &auth.AccountID)
 	if err != nil {
 		return nil, err
 	}
@@ -123,20 +124,20 @@ func (uc *authUseCase) SignIn(ctx context.Context, req dto.SignInRequest) (*dto.
 	}, nil
 }
 
-func (uc *authUseCase) SignInGuest(ctx context.Context, req dto.SignInRequest) (*dto.SignInGuestResponse, error) {
+func (uc *authUseCase) SignInGuest(ctx context.Context, userAgent *string) (*dto.SignInGuestResponse, error) {
 	if !uc.cfg.Auth.GuestEnabled {
 		return nil, ErrGuestDisabled
 	}
 
 	if uc.cfg.Auth.GuestRatePerMinute > 0 {
 		since := time.Now().UTC().Add(-1 * time.Minute)
-		if cnt, err := uc.authRepo.CountRecentGuestByUA(ctx, req.UserAgent, &since); err == nil && cnt >= uc.cfg.Auth.GuestRatePerMinute {
+		if cnt, err := uc.authRepo.CountRecentGuestByUsertAgent(ctx, userAgent, &since); err == nil && cnt >= uc.cfg.Auth.GuestRatePerMinute {
 			return nil, ErrGuestLimited
 		}
 	}
 
 	// Create session with refresh token
-	session, err := entity.NewSession(uc.cfg, req.UserAgent, nil)
+	session, err := entity.NewSession(uc.cfg, userAgent, nil)
 	if err != nil {
 		return nil, err
 	}
