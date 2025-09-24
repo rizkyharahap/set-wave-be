@@ -23,23 +23,23 @@ var (
 	ErrLocked        = errors.New("account locked")
 )
 
-type AuthUseCase interface {
+type AuthUsecase interface {
 	SignUp(ctx context.Context, req dto.SignUpRequest) error
 	SignIn(ctx context.Context, req dto.SignInRequest, userAgent *string) (*dto.SignInResponse, error)
 	SignInGuest(ctx context.Context, userAgent *string) (*dto.SignInGuestResponse, error)
 }
 
-type authUseCase struct {
+type authUsecase struct {
 	cfg      *config.Config
 	pool     *pgxpool.Pool
 	authRepo AuthRepository
 }
 
-func NewAuthUseCase(cfg *config.Config, pool *pgxpool.Pool, authRepo AuthRepository) AuthUseCase {
-	return &authUseCase{cfg, pool, authRepo}
+func NewAuthUsecase(cfg *config.Config, pool *pgxpool.Pool, authRepo AuthRepository) AuthUsecase {
+	return &authUsecase{cfg, pool, authRepo}
 }
 
-func (uc *authUseCase) SignUp(ctx context.Context, req dto.SignUpRequest) error {
+func (uc *authUsecase) SignUp(ctx context.Context, req dto.SignUpRequest) error {
 	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return err
@@ -80,7 +80,7 @@ func (uc *authUseCase) SignUp(ctx context.Context, req dto.SignUpRequest) error 
 	return nil
 }
 
-func (uc *authUseCase) SignIn(ctx context.Context, req dto.SignInRequest, userAgent *string) (*dto.SignInResponse, error) {
+func (uc *authUsecase) SignIn(ctx context.Context, req dto.SignInRequest, userAgent *string) (*dto.SignInResponse, error) {
 	email := strings.TrimSpace(strings.ToLower(req.Email))
 
 	auth, err := uc.authRepo.GetAuthByEmail(ctx, email)
@@ -124,7 +124,7 @@ func (uc *authUseCase) SignIn(ctx context.Context, req dto.SignInRequest, userAg
 	}, nil
 }
 
-func (uc *authUseCase) SignInGuest(ctx context.Context, userAgent *string) (*dto.SignInGuestResponse, error) {
+func (uc *authUsecase) SignInGuest(ctx context.Context, userAgent *string) (*dto.SignInGuestResponse, error) {
 	if !uc.cfg.Auth.GuestEnabled {
 		return nil, ErrGuestDisabled
 	}

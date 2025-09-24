@@ -3,9 +3,16 @@ package security
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
+	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+)
+
+var (
+	// ErrExpiredToken is returned when a JWT is expired.
+	ErrExpiredToken = errors.New("token has expired")
 )
 
 type Claims struct {
@@ -41,4 +48,24 @@ func NewOpaqueRefreshToken(nBytes int) (string, error) {
 	}
 
 	return hex.EncodeToString(b), nil
+}
+
+// ParseToken parses and validates a JWT string.
+func ParseToken(tokenString string, secret []byte) (*jwt.Token, error) {
+	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (interface{}, error) {
+		return secret, nil
+	}, jwt.WithTimeFunc(func() time.Time {
+		return time.Now()
+	}))
+
+	if err != nil {
+		// Check if the error is due to an expired token.
+		if strings.Contains(err.Error(), "token is expired") || strings.Contains(err.Error(), "expired") {
+			return nil, ErrExpiredToken
+		}
+		// Return a general error for other validation issues.
+		return nil, err
+	}
+
+	return token, nil
 }

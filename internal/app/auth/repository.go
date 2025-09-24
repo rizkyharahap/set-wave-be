@@ -30,7 +30,7 @@ type authRepository struct{ db *pgxpool.Pool }
 func NewAuthRepository(db *pgxpool.Pool) AuthRepository { return &authRepository{db: db} }
 
 func (r *authRepository) GetAuthByEmail(ctx context.Context, email string) (*entity.Auth, error) {
-	const sql = `
+	const q = `
 		SELECT
 		    a.id, a.email, a.password_hash, a.is_locked, 
 			u.name, u.weight_kg, u.height_cm, u.age_years
@@ -39,7 +39,7 @@ func (r *authRepository) GetAuthByEmail(ctx context.Context, email string) (*ent
 		WHERE a.email = $1`
 
 	var auth entity.Auth
-	if err := r.db.QueryRow(ctx, sql, email).Scan(
+	if err := r.db.QueryRow(ctx, q, email).Scan(
 		&auth.AccountID,
 		&auth.Email,
 		&auth.PasswordHash,
@@ -60,9 +60,9 @@ func (r *authRepository) GetAuthByEmail(ctx context.Context, email string) (*ent
 }
 
 func (r *authRepository) CreateAccount(ctx context.Context, tx pgx.Tx, email, passwordHash string) (id string, err error) {
-	const sql = `INSERT INTO accounts (email, password_hash) VALUES ($1, $2) RETURNING id`
+	const q = `INSERT INTO accounts (email, password_hash) VALUES ($1, $2) RETURNING id`
 
-	if err = tx.QueryRow(ctx, sql, email, passwordHash).Scan(&id); err != nil {
+	if err = tx.QueryRow(ctx, q, email, passwordHash).Scan(&id); err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" { // unique_violation
 			return "", ErrAccountExists
@@ -75,24 +75,24 @@ func (r *authRepository) CreateAccount(ctx context.Context, tx pgx.Tx, email, pa
 }
 
 func (r *authRepository) CreateUser(ctx context.Context, tx pgx.Tx, user *entity.User) (id string, err error) {
-	const sql = `
+	const q = `
 		INSERT INTO users (account_id, name, weight_kg, height_cm, age_years)
 		VALUES ($1,$2,$3,$4,$5)
 		RETURNING id`
 
-	if err = tx.QueryRow(ctx, sql, &user.AccountID, &user.Name, &user.WeightKG, &user.HeightCM, &user.AgeYears).Scan(&id); err != nil {
+	if err = tx.QueryRow(ctx, q, &user.AccountID, &user.Name, &user.WeightKG, &user.HeightCM, &user.AgeYears).Scan(&id); err != nil {
 		return "", err
 	}
 	return id, nil
 }
 
 func (r *authRepository) CreateUserSession(ctx context.Context, session *entity.Session) (id string, err error) {
-	const sql = `
+	const q = `
 		INSERT INTO sessions (account_id, kind, user_agent, expires_at, refresh_token_hash, refresh_expires_at)
 		VALUES ($1, 'user', $2, $3, $4, $5)
 		RETURNING id`
 
-	if err = r.db.QueryRow(ctx, sql, &session.AccountID, &session.UserAgent, &session.ExpiresAt, &session.RefreshTokenHash, &session.RefreshExpiresAt).Scan(&id); err != nil {
+	if err = r.db.QueryRow(ctx, q, &session.AccountID, &session.UserAgent, &session.ExpiresAt, &session.RefreshTokenHash, &session.RefreshExpiresAt).Scan(&id); err != nil {
 		return "", err
 	}
 
@@ -100,12 +100,12 @@ func (r *authRepository) CreateUserSession(ctx context.Context, session *entity.
 }
 
 func (r *authRepository) CreateGuestSession(ctx context.Context, session *entity.Session) (id string, err error) {
-	const sql = `
+	const q = `
 		INSERT INTO SESSIONS (account_id, kind, user_agent, expires_at, refresh_token_hash, refresh_expires_at)
 		VALUES (NULL, 'guest', $1, $2, $3, $4)
 		RETURNING id`
 
-	if err = r.db.QueryRow(ctx, sql, &session.UserAgent, &session.ExpiresAt, &session.RefreshTokenHash, &session.RefreshExpiresAt).Scan(&id); err != nil {
+	if err = r.db.QueryRow(ctx, q, &session.UserAgent, &session.ExpiresAt, &session.RefreshTokenHash, &session.RefreshExpiresAt).Scan(&id); err != nil {
 		return "", err
 	}
 

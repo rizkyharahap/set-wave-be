@@ -11,7 +11,9 @@ import (
 	"github.com/rizkyharahap/swimo-api/config"
 	"github.com/rizkyharahap/swimo-api/database"
 	"github.com/rizkyharahap/swimo-api/internal/app/auth"
-	"github.com/rizkyharahap/swimo-api/internal/app/auth/delivery/http"
+	authV1 "github.com/rizkyharahap/swimo-api/internal/app/auth/delivery/http/v1"
+	"github.com/rizkyharahap/swimo-api/internal/app/training"
+	trainingV1 "github.com/rizkyharahap/swimo-api/internal/app/training/delivery/http/v1"
 	"github.com/rizkyharahap/swimo-api/internal/server"
 	"github.com/rizkyharahap/swimo-api/pkg/logging"
 )
@@ -38,15 +40,19 @@ func main() {
 
 	// repositories
 	authRepo := auth.NewAuthRepository(db.Pool)
+	trainingRepo := training.NewTrainingRepositry(db.Pool)
 
 	// usecases
-	authUsecase := auth.NewAuthUseCase(cfg, db.Pool, authRepo)
+	authUsecase := auth.NewAuthUsecase(cfg, db.Pool, authRepo)
+	trainingUsecase := training.NewTrainingUsecase(trainingRepo)
 
 	// handlers
-	authHandler := http.NewAuthHandler(authUsecase)
+	authHandler := authV1.NewAuthHandler(authUsecase)
+	trainingHandler := trainingV1.NewTrainingHandler(trainingUsecase)
 
 	// routes
-	http.Register(srv.App, authHandler)
+	authV1.Register(srv.App, authHandler)
+	trainingV1.Register(srv.App, cfg, trainingHandler)
 
 	// run + graceful shutdown
 	errCh := make(chan error, 1)

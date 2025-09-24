@@ -1,4 +1,4 @@
-package http
+package v1
 
 import (
 	"errors"
@@ -14,10 +14,10 @@ import (
 )
 
 type AuthHandler struct {
-	authUsecase auth.AuthUseCase
+	authUsecase auth.AuthUsecase
 }
 
-func NewAuthHandler(authUsecase auth.AuthUseCase) *AuthHandler {
+func NewAuthHandler(authUsecase auth.AuthUsecase) *AuthHandler {
 	return &AuthHandler{authUsecase}
 }
 
@@ -41,6 +41,7 @@ type Error struct {
 // @Accept json
 // @Produce json
 // @Failure 400 {object} Error "Invalid request payload"
+//
 //	@Example {
 //	  "message": "The request body is not a valid JSON.",
 //	  "errors": {}
