@@ -30,7 +30,7 @@ func (h *TrainingHandler) GetByID(c *fiber.Ctx) error {
 		return err
 	}
 
-	return c.Status(http.StatusCreated).JSON(response.Success{Data: res})
+	return c.Status(http.StatusOK).JSON(response.Success{Data: res})
 }
 
 func (h *TrainingHandler) GetLastTraining(c *fiber.Ctx) error {
@@ -56,4 +56,46 @@ func (h *TrainingHandler) GetLastTraining(c *fiber.Ctx) error {
 	}
 
 	return c.Status(http.StatusOK).JSON(response.Success{Data: lastTrainingResponse})
+}
+
+func (h *TrainingHandler) GetList(c *fiber.Ctx) error {
+	// Parse query parameters
+	queries := c.Queries()
+	req := dto.NewTrainingListRequestFromQuery(queries)
+
+	// Validate request
+	if validationErrors := req.Validate(); len(validationErrors) > 0 {
+		return c.Status(http.StatusBadRequest).JSON(response.Error{
+			Message: "Validation failed",
+			Errors:  validationErrors,
+		})
+	}
+
+	// Get training list
+	trainingItems, totalPages, err := h.trainingUsecase.GetList(c.Context(), req)
+	if err != nil {
+		return err
+	}
+
+	// Check if no results found
+	if len(trainingItems) == 0 {
+		return c.Status(http.StatusNotFound).JSON(response.SuccessPagination{
+			Data: []dto.TrainingItemResponse{},
+			Pagination: response.Pagination{
+				Page:       0,
+				Limit:      req.GetLimit(),
+				TotalPages: 0,
+			},
+		})
+	}
+
+	// Create response with pagination
+	return c.Status(http.StatusOK).JSON(response.SuccessPagination{
+		Data: trainingItems,
+		Pagination: response.Pagination{
+			Page:       req.GetPage(),
+			Limit:      req.GetLimit(),
+			TotalPages: totalPages,
+		},
+	})
 }

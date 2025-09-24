@@ -7,13 +7,10 @@ import (
 )
 
 func Register(app *fiber.App, cfg *config.Config, h *TrainingHandler) {
-	apiV1 := app.Group("/api/v1")
+	apiV1 := app.Group("/api/v1/training")
+	apiV1.Use(middleware.AuthMiddleware(cfg.Auth.JWTSecret))
 
-	// Public training routes
-	apiV1.Get("/training/:id", h.GetByID)
-
-	// Protected training routes (require authentication)
-	trainingProtected := apiV1.Group("/training")
-	trainingProtected.Use(middleware.AuthMiddleware(cfg.Auth.JWTSecret))
-	trainingProtected.Get("/last", h.GetLastTraining)
+	apiV1.Get("/", h.GetList)
+	apiV1.Get("/last", h.GetLastTraining)
+	apiV1.Get("/:id", h.GetByID)
 }

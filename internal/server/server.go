@@ -11,7 +11,6 @@ import (
 	"github.com/rizkyharahap/swimo-api/pkg/response"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/cache"
 	"github.com/gofiber/fiber/v2/middleware/compress"
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/etag"
@@ -90,12 +89,6 @@ func NewServer(cfg *config.Config) *Server {
 	// Compression
 	app.Use(compress.New(compress.Config{
 		Level: compress.LevelDefault,
-	}))
-
-	// Cache with revalidation
-	app.Use(cache.New(cache.Config{
-		Expiration:   600 * time.Second, // Cache TTL set to 600 seconds (10 minutes)
-		CacheControl: true,              // Automatically sets Cache-Control header
 	}))
 
 	// Request logger (custom, using slog)
